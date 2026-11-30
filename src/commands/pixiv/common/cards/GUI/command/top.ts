@@ -1,4 +1,4 @@
-import { Card } from "kbotify";
+import { Card } from 'init/card';
 import { cards } from "../..";
 
 export default () => {

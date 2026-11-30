@@ -1,4 +1,4 @@
-import { Card } from "kbotify"
+import { Card } from 'init/card';
 import fs from 'fs';
 import { common, type } from "..";
 

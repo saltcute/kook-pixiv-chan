@@ -1,4 +1,4 @@
-import { Card } from 'kbotify';
+import { Card } from 'init/card';
 import * as pixiv from '../'
 
 export default (creators: {
@@ -13,10 +13,18 @@ export default (creators: {
         if (index != 0) {
             card.addDivider();
         }
-        card.addText(`(font)${creator.username}(font)[pink]`, undefined, 'left', {
-            type: 'image',
-            src: creator.avatar,
-            size: 'sm'
+        card.addModule({
+            type: 'section',
+            text: {
+                type: 'kmarkdown',
+                content: `(font)${creator.username}(font)[pink]`
+            },
+            mode: 'left',
+            accessory: {
+                type: 'image',
+                src: creator.avatar,
+                size: 'sm'
+            }
         }).addModule({
             "type": "image-group",
             "elements": (() => {

@@ -1,4 +1,4 @@
-import { Card } from "kbotify"
+import { Card } from 'init/card';
 import { cards } from ".";
 import { users } from "../users";
 
@@ -6,15 +6,20 @@ export default (user: users.user) => {
     return new Card()
         .setTheme("info")
         .setSize("lg")
-        .addText(`**(font)${user.kook.username}#${user.kook.identifyNum}(font)[${cards.getTierColor(user.pixiv.tier)}]**\n级别: [${user.pixiv.tier}](${users.afdianTierLink[user.pixiv.tier]})`,
-            undefined,
-            "left",
-            {
+        .addModule({
+            "type": "section",
+            "text": {
+                "type": "kmarkdown",
+                "content": `**(font)${user.kook.username}#${user.kook.identifyNum}(font)[${cards.getTierColor(user.pixiv.tier)}]**\n级别: [${user.pixiv.tier}](${users.afdianTierLink[user.pixiv.tier]})`
+            },
+            "mode": "left",
+            "accessory": {
                 "type": "image",
                 "circle": true,
                 "src": user.kook.avatar,
                 "size": "sm"
-            })
+            }
+        })
         .addDivider()
         .addModule({
             "type": "section",

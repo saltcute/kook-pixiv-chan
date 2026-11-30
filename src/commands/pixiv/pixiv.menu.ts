@@ -1,4 +1,5 @@
-import { Card, MenuCommand } from 'kbotify';
+import { Card } from 'init/card';
+import { CardMenu } from 'init/menu';
 import { author } from './pixiv.author.app';
 import { detail } from './pixiv.detail.app';
 import { credit } from './pixiv.credit.app';
@@ -11,11 +12,9 @@ import { tag } from './pixiv.tag.app';
 import { redeem } from './pixiv.redeem.app';
 import { gui } from './pixiv.gui.app';
 import { cards } from './common';
-class PixivMenu extends MenuCommand {
-    code = 'pixiv';
-    trigger = 'pixiv';
-
-    intro = 'Pixiv';
+class PixivMenu extends CardMenu {
+    name = 'pixiv';
+    description = 'Pixiv';
     menu = new Card()
         .setTheme("warning")
         .setSize("lg")
@@ -49,8 +48,7 @@ class PixivMenu extends MenuCommand {
         .addText("```plain\n.pixiv detail <Illustration ID>```\n 获取对应 ID 插画的详细信息（作品名、作者、标签等）")
         .addText("```plain\n.pixiv refresh <Illustration ID>```\n 刷新对应 ID 插画的缓存。")
         .addText("```plain\n.pixiv credit```\n 查看赞助与感谢列表")
-        .addModule(cards.getCommercials()).toString();
-    useCardMenu = true; // 使用卡片菜单
+        .addModule(cards.getCommercials());
 }
 
 export const pixivMenu = new PixivMenu(top, tag, detail, author, refresh, help, credit, random, profile, redeem, gui);

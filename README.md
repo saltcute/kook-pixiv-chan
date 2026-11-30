@@ -1,6 +1,6 @@
 # kook-pixiv-chan
 
-Based on [`kbotify`](https://github.com/fi6/kBotify), `kook-pixiv-chan` is a somewhat powerful KOOK bot for [Pixiv](https://www.pixiv.net).
+Based on [`kasumi.js`](https://github.com/HexaNona/kasumi), `kook-pixiv-chan` is a somewhat powerful KOOK bot for [Pixiv](https://www.pixiv.net).
 
 ## Deploying
 

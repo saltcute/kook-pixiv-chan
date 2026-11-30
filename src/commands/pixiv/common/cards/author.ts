@@ -1,4 +1,4 @@
-import { BaseSession } from 'kbotify';
+import { BaseSession } from 'kasumi.js';
 import * as pixiv from '..'
 import { cards } from '..';
 

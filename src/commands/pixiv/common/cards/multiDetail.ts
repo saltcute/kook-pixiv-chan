@@ -1,5 +1,5 @@
 import config from "configs/config";
-import { Card, CardObject } from "kbotify"
+import { Card, CardObject } from 'init/card';
 import error from "./error";
 
 type apexEvent = {

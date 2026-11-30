@@ -1,13 +1,12 @@
-import { AppCommand, AppFunc, BaseSession } from 'kbotify';
+import { BaseCommand, BaseSession } from 'kasumi.js';
 import * as pixiv from './common'
 
-class Credit extends AppCommand {
-    code = 'credit'; // 只是用作标记
-    trigger = 'credit'; // 用于触发的文字
-    intro = 'Credits';
-    func: AppFunc<BaseSession> = async (session) => {
-        pixiv.common.logInvoke(`.pixiv ${this.trigger}`, session);
-        return session.sendCard([await pixiv.cards.credit(1)]);
+class Credit extends BaseCommand {
+    name = 'credit'; // 用于触发的文字
+    description = 'Credits';
+    async func(session: BaseSession) {
+        pixiv.common.logInvoke(`.pixiv ${this.name}`, session);
+        return session.send([await pixiv.cards.credit(1)]);
     }
 }
 

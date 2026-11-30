@@ -1,4 +1,5 @@
-import { AppCommand, AppFunc, BaseSession } from 'kbotify';
+import { Card } from 'init/card';
+import { BaseCommand, BaseSession } from 'kasumi.js';
 import auth from '../../configs/auth';
 import * as pixiv from './common';
 import * as pixivadmin from './admin/common';
@@ -9,17 +10,16 @@ import sharp from 'sharp';
 import got from 'got';
 import { bot } from 'init/client';
 
-class Refresh extends AppCommand {
-    code = 'refresh'; // 只是用作标记
-    trigger = 'refresh'; // 用于触发的文字
-    intro = 'Refresh';
-    func: AppFunc<BaseSession> = async (session) => {
-        if (await pixiv.users.reachesCommandLimit(session, this.trigger)) return;
+class Refresh extends BaseCommand {
+    name = 'refresh'; // 用于触发的文字
+    description = 'Refresh';
+    async func(session: BaseSession) {
+        if (await pixiv.users.reachesCommandLimit(session, this.name)) return;
         if (await pixiv.users.reachesIllustLimit(session)) return;
         if (pixivadmin.common.isGlobalBanned(session)) return pixivadmin.common.notifyGlobalBan(session);
-        if (pixiv.common.isBanned(session, this.trigger)) return;
-        if (pixiv.common.isRateLimited(session, 15, this.trigger)) return;
-        pixiv.common.logInvoke(`.pixiv ${this.trigger}`, session);
+        if (pixiv.common.isBanned(session, this.name)) return;
+        if (pixiv.common.isRateLimited(session, 15, this.name)) return;
+        pixiv.common.logInvoke(`.pixiv ${this.name}`, session);
         if (session.args.length === 0) {
             return session.reply("使用 `.pixiv help refresh` 查询指令详细用法")
         } else {
@@ -35,10 +35,10 @@ class Refresh extends AppCommand {
                     params: {
                         keyword: illust_id,
                         user: {
-                            id: session.user.id,
-                            identifyNum: session.user.identifyNum,
-                            username: session.user.username,
-                            avatar: session.user.avatar
+                            id: session.author.id,
+                            identifyNum: session.author.identify_num,
+                            username: session.author.username,
+                            avatar: session.author.avatar
                         }
                     }
                 }).then(async (res: any) => {
@@ -55,8 +55,8 @@ class Refresh extends AppCommand {
                         const tag = val.name;
                         if (pixiv.common.isForbittedTag(tag)) {
                             bot.logger.debug(`UserInterface: User violates tag blacklist: ${tag}. Banned the user for 30 seconds`);
-                            pixiv.common.registerBan(session.userId, this.trigger, 30);
-                            return session.reply(`此插画包含标签黑名单中的标签，您已被暂时停止使用 \`.pixiv ${this.trigger}\` 指令 30秒`);
+                            pixiv.common.registerBan(session.authorId, this.name, 30);
+                            return session.reply(`此插画包含标签黑名单中的标签，您已被暂时停止使用 \`.pixiv ${this.name}\` 指令 30秒`);
                         }
                     }
                     const val = res.data;
@@ -65,21 +65,19 @@ class Refresh extends AppCommand {
                     }
                     var sendSuccess = false;
                     var mainCardMessageID = "";
-                    if (session.guild) {
-                        await session.sendCard(pixiv.cards.resaving(val.id)).then((res) => {
-                            if (res.resultType == "SUCCESS" && res.msgSent?.msgId !== undefined) {
-                                sendSuccess = true;
-                                mainCardMessageID = res.msgSent?.msgId;
-                            }
-                        }).catch((e) => {
-                            if (e) {
-                                if (e.code == 40012) { // Slow-mode limit
+                    if (session.guildId) {
+                        await session.send(pixiv.cards.resaving(val.id)).then(({ err, data }) => {
+                            if (err) {
+                                if (err.message.startsWith("40012 ")) { // Slow-mode limit
                                     bot.logger.warn("UserInterface: Bot is limited by slow-mode, no operation can be done");
                                 } else {
-                                    bot.logger.error(e);
+                                    bot.logger.error(err);
                                 }
+                                sendSuccess = false;
+                            } else {
+                                sendSuccess = true;
+                                mainCardMessageID = data.msg_id;
                             }
-                            sendSuccess = false;
                         });
                         if (!sendSuccess) return;
                     }
@@ -119,10 +117,10 @@ class Refresh extends AppCommand {
                         }
                         bot.logger.debug(`ImageProcessing: Ended stage 2 refreshing with ${blur + tyblur}px of gaussian blur (trial & error)`);
                         bot.logger.debug(`UserInterface: Presenting card to user`);
-                        const isVIP = (await pixiv.common.getApexVIPStatus(session.userId)).data.is_vip;
+                        const isVIP = (await pixiv.common.getApexVIPStatus(session.authorId)).data.is_vip;
                         if (!uncensored) {
-                            if (session.guild) {
-                                session.updateMessage(mainCardMessageID, [{
+                            if (session.guildId) {
+                                session.update(mainCardMessageID, new Card({
                                     "type": "card",
                                     "theme": "danger",
                                     "size": "lg",
@@ -135,27 +133,29 @@ class Refresh extends AppCommand {
                                             }
                                         }
                                     ]
-                                }])
+                                }))
                             }
                             if (detectionResult.success) pixiv.linkmap.addMap(val.id, "0", pixiv.common.akarin, detectionResult);
                         } else {
-                            if (session.guild) {
-                                session.updateMessage(mainCardMessageID, [pixiv.cards.detail(val, rtLink, { isVIP })])
-                                    .then(() => {
-                                        pixiv.users.logInvoke(session, this.trigger, 0, 0)
-                                    })
-                                    .catch((e) => {
-                                        bot.logger.error(`UserInterface: Failed updating message ${mainCardMessageID}`);
-                                        if (e) bot.logger.error(e);
+                            if (session.guildId) {
+                                session.update(mainCardMessageID, [pixiv.cards.detail(val, rtLink, { isVIP })])
+                                    .then(({ err }) => {
+                                        if (err) {
+                                            bot.logger.error(`UserInterface: Failed updating message ${mainCardMessageID}`);
+                                            bot.logger.error(err);
+                                            return;
+                                        }
+                                        pixiv.users.logInvoke(session, this.name, 0, 0)
                                     });
                             } else {
-                                session.sendCard([pixiv.cards.detail(val, rtLink, { isVIP })])
-                                    .then(() => {
-                                        pixiv.users.logInvoke(session, this.trigger, 0, 0)
-                                    })
-                                    .catch((e) => {
-                                        bot.logger.error(`UserInterface: Failed sending message`);
-                                        if (e) bot.logger.error(e);
+                                session.send([pixiv.cards.detail(val, rtLink, { isVIP })])
+                                    .then(({ err }) => {
+                                        if (err) {
+                                            bot.logger.error(`UserInterface: Failed sending message`);
+                                            bot.logger.error(err);
+                                            return;
+                                        }
+                                        pixiv.users.logInvoke(session, this.name, 0, 0)
                                     });
                             }
                             if (detectionResult.success) pixiv.linkmap.addMap(val.id, "0", rtLink, detectionResult);
@@ -163,12 +163,12 @@ class Refresh extends AppCommand {
                     } else {
                         bot.logger.error("ImageDetection: Detection failed with remote returning");
                         bot.logger.error(detectionResult);
-                        session.sendCardTemp([pixiv.cards.error(`// 阿里云远端返回错误，\n这（在大多数情况下）不是Pixiv酱的问题\n如果显示 code:592 则表示连接超时\n通常仅需过一会再试即可\n// 信息:\n${JSON.stringify(detectionResult, null, 4)}`, false)]);
+                        session.sendTemp([pixiv.cards.error(`// 阿里云远端返回错误，\n这（在大多数情况下）不是Pixiv酱的问题\n如果显示 code:592 则表示连接超时\n通常仅需过一会再试即可\n// 信息:\n${JSON.stringify(detectionResult, null, 4)}`, false)]);
                     }
                 }).catch((e: any) => {
                     if (e) {
                         bot.logger.error(e);
-                        session.sendCardTemp(pixiv.cards.error(e.stack));
+                        session.sendTemp(pixiv.cards.error(e.stack));
                     }
                 });
             } else {

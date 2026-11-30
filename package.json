@@ -1,6 +1,6 @@
 {
   "name": "kook-pixiv-chan",
-  "version": "1.5.6",
+  "version": "1.6.0",
   "description": "Get trending illustrations or illustration detail",
   "main": "src/index.ts",
   "scripts": {
@@ -10,21 +10,21 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Hexona69/kook-pixiv-chan.git"
+    "url": "git+https://github.com/saltcute/kook-pixiv-chan.git"
   },
   "keywords": [
-    "kbotify",
+    "kasumi.js",
     "kaiheila",
     "KOOK",
     "bot",
     "pixiv"
   ],
-  "author": "potatopotat0",
+  "author": "saltcute",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/Hexona69/kook-pixiv-chan/issues"
+    "url": "https://github.com/saltcute/kook-pixiv-chan/issues"
   },
-  "homepage": "https://github.com/Hexona69/kook-pixiv-chan#readme",
+  "homepage": "https://github.com/saltcute/kook-pixiv-chan#readme",
   "dependencies": {
     "ali-oss": "^6.17.1",
     "argparse": "^2.0.1",
@@ -35,12 +35,12 @@
     "form-data": "^4.0.0",
     "fs": "^0.0.1-security",
     "got": "^11.8.3",
-    "kbotify": "^0.2.5",
+    "kasumi.js": "^0.6.11",
     "luxon": "^3.1.0",
     "node-schedule": "^2.1.0",
     "pixnode": "^2.0.4",
     "prettier": "^2.7.1",
-    "sharp": "^0.30.7",
+    "sharp": "^0.35.6",
     "ts-node": "^10.8.1",
     "upath": "^2.0.1",
     "uuid": "^8.3.2"
@@ -53,7 +53,6 @@
     "@types/bunyan": "^1.8.8",
     "@types/luxon": "^3.1.0",
     "@types/node-schedule": "^2.1.0",
-    "@types/sharp": "^0.30.4",
     "@types/uuid": "^8.3.4",
     "@typescript-eslint/eslint-plugin": "^4.28.4",
     "@typescript-eslint/parser": "^4.28.4",

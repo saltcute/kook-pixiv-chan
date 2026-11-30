@@ -1,18 +1,18 @@
 import { bot } from 'init/client';
-import { AppCommand, AppFunc, BaseSession, Card } from 'kbotify';
+import { BaseCommand, BaseSession } from 'kasumi.js';
+import { Card } from 'init/card';
 import * as pixivadmin from './common';
 
-class Ping extends AppCommand {
-    code = 'ping'; // 只是用作标记
-    trigger = 'ping'; // 用于触发的文字
-    intro = 'Ping';
-    func: AppFunc<BaseSession> = async (session) => {
-        if (!pixivadmin.common.isAdmin(session.userId)) {
+class Ping extends BaseCommand {
+    name = 'ping'; // 用于触发的文字
+    description = 'Ping';
+    async func(session: BaseSession) {
+        if (!pixivadmin.common.isAdmin(session.authorId)) {
             return session.reply("You do not have the permission to use this command")
         }
-        const remoteOrigin = session.msg.msgTimestamp;
+        const remoteOrigin = session.event.timestamp;
         const localOrigin = Date.now();
-        session.sendCard(new Card()
+        session.send(new Card()
             .addModule({
                 "type": "section",
                 "text": {
@@ -39,8 +39,8 @@ class Ping extends AppCommand {
                 }
             })).then((res) => {
                 const localResponse = Date.now()
-                const remoteReponse = res.msgSent?.msgTimestamp || -1;
-                const messageId = res.msgSent?.msgId;
+                const remoteReponse = res.data?.msg_timestamp || -1;
+                const messageId = res.data?.msg_id;
                 if (messageId && remoteReponse) {
                     const localLatency = localResponse - localOrigin;
                     const remoteLatency = remoteReponse - remoteOrigin;
@@ -80,7 +80,6 @@ class Ping extends AppCommand {
                         .addText(`remoteLatency: ${colorizeLatencyString(remoteLatency)}`)
                         .addText(`originDiff: ${colorizeLatencyString(originDiff)}`)
                         .addText(`repsonseDiff: ${colorizeLatencyString(responseDiff)}`)
-                        .toString()
                     )
                 }
             })

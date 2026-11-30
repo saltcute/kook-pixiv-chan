@@ -1,4 +1,4 @@
-import { AppCommand, AppFunc, BaseSession } from 'kbotify';
+import { BaseCommand, BaseSession } from 'kasumi.js';
 import * as pixiv from './common';
 import * as pixivadmin from './admin/common'
 import axios from 'axios';
@@ -6,39 +6,36 @@ import config from 'configs/config';
 import { bot } from 'init/client';
 import { types } from 'pixnode';
 
-class Top extends AppCommand {
-    code = 'top'; // 只是用作标记
-    trigger = 'top'; // 用于触发的文字
-    intro = 'Top illustrations';
-    func: AppFunc<BaseSession> = async (session) => {
-        if (await pixiv.users.reachesCommandLimit(session, this.trigger)) return;
+class Top extends BaseCommand {
+    name = 'top'; // 用于触发的文字
+    description = 'Top illustrations';
+    async func(session: BaseSession) {
+        if (await pixiv.users.reachesCommandLimit(session, this.name)) return;
         if (await pixiv.users.reachesIllustLimit(session)) return;
         if (pixivadmin.common.isGlobalBanned(session)) return pixivadmin.common.notifyGlobalBan(session);
-        if (pixiv.common.isBanned(session, this.trigger)) return;
-        if (pixiv.common.isRateLimited(session, 6, this.trigger)) return;
-        pixiv.common.logInvoke(`.pixiv ${this.trigger}`, session);
+        if (pixiv.common.isBanned(session, this.name)) return;
+        if (pixiv.common.isRateLimited(session, 6, this.name)) return;
+        pixiv.common.logInvoke(`.pixiv ${this.name}`, session);
         const sendCard = async (data: types.illustration[], durationName: string) => {
             pixiv.common.shuffleArray(data);
             var sendSuccess = false;
             var mainCardMessageID = "";
             if (isGUI) {
-                await bot.API.message.update(msgID, pixiv.cards.resaving("多张图片").toString(), undefined, session.userId);
+                await bot.API.message.update(msgID, pixiv.cards.resaving("多张图片"), undefined, session.authorId);
             } else {
-                if (session.guild) {
-                    await session.sendCard(pixiv.cards.resaving("多张图片")).then((res) => {
-                        if (res.resultType == "SUCCESS" && res.msgSent?.msgId !== undefined) {
-                            sendSuccess = true;
-                            mainCardMessageID = res.msgSent?.msgId;
-                        }
-                    }).catch((e) => {
-                        if (e) {
-                            if (e.code == 40012) { // Slow-mode limit
+                if (session.guildId) {
+                    await session.send(pixiv.cards.resaving("多张图片")).then(({ err, data }) => {
+                        if (err) {
+                            if (err.message.startsWith("40012 ")) { // Slow-mode limit
                                 bot.logger.warn("UserInterface: Bot is limited by slow-mode, no operation can be done");
                             } else {
-                                bot.logger.error(e);
+                                bot.logger.error(err);
                             }
+                            sendSuccess = false;
+                        } else {
+                            sendSuccess = true;
+                            mainCardMessageID = data.msg_id;
                         }
-                        sendSuccess = false;
                     });
                     if (!sendSuccess) return;
                 }
@@ -79,7 +76,7 @@ class Top extends AppCommand {
             }).catch((e) => {
                 if (e) {
                     bot.logger.error(e);
-                    session.sendCardTemp(pixiv.cards.error(e.stack));
+                    session.sendTemp(pixiv.cards.error(e.stack));
                 }
             });
             for (var val of uploadResults) {
@@ -92,26 +89,27 @@ class Top extends AppCommand {
             }
             bot.logger.debug(`UserInterface: Presenting card to user`);
             if (isGUI) {
-                bot.API.message.update(msgID, pixiv.cards.top(link, pid, durationName, {}).addModule(pixiv.cards.GUI.returnButton([{ action: "GUI.run.command.top", text: "上级" }, { action: "GUI.view.command.list", text: "命令列表" }])).toString(), undefined, session.userId);
+                bot.API.message.update(msgID, pixiv.cards.top(link, pid, durationName, {}).addModule(pixiv.cards.GUI.returnButton([{ action: "GUI.run.command.top", text: "上级" }, { action: "GUI.view.command.list", text: "命令列表" }])), undefined, session.authorId);
             } else {
-                if (session.guild) {
-                    session.updateMessage(mainCardMessageID, [pixiv.cards.top(link, pid, durationName, {})])
-                        .then(async () => {
-                            pixiv.users.logInvoke(session, this.trigger, datas.length, detection);
-                        })
-                        .catch((e) => {
-                            bot.logger.error(`UserInterface: Failed updating message ${mainCardMessageID}`);
-                            if (e) bot.logger.error(e);
+                if (session.guildId) {
+                    session.update(mainCardMessageID, [pixiv.cards.top(link, pid, durationName, {})])
+                        .then(async ({ err }) => {
+                            if (err) {
+                                bot.logger.error(`UserInterface: Failed updating message ${mainCardMessageID}`);
+                                bot.logger.error(err);
+                                return;
+                            }
+                            pixiv.users.logInvoke(session, this.name, datas.length, detection);
                         });
                 } else {
-                    session.sendCard([pixiv.cards.top(link, pid, durationName, {})])
-                        .then((res) => {
-                            const msgID = res.msgSent?.msgId;
-                            pixiv.users.logInvoke(session, this.trigger, datas.length, detection)
-                        })
-                        .catch((e) => {
-                            bot.logger.error(`UserInterface: Failed sending message`);
-                            if (e) bot.logger.error(e);
+                    session.send([pixiv.cards.top(link, pid, durationName, {})])
+                        .then(({ err }) => {
+                            if (err) {
+                                bot.logger.error(`UserInterface: Failed sending message`);
+                                bot.logger.error(err);
+                                return;
+                            }
+                            pixiv.users.logInvoke(session, this.name, datas.length, detection)
                         });
                 }
             }
@@ -144,20 +142,15 @@ class Top extends AppCommand {
         var msgID: string = "";
         if (GUIString && GUIString.split(".")[0] == "GUI") {
             const UUID = GUIString.split(".")[1];
-            await bot.axios({
-                url: "/v3/message/view",
-                method: "GET",
-                params: {
-                    msg_id: UUID
-                }
-            }).then(() => {
+            const { err } = await bot.API.message.view(UUID);
+            if (err) {
+                bot.logger.warn("GUI:Unknown GUI msgID");
+                bot.logger.warn(err);
+                isGUI = false;
+            } else {
                 isGUI = true;
                 msgID = UUID;
-            }).catch((e) => {
-                bot.logger.warn("GUI:Unknown GUI msgID");
-                bot.logger.warn(e);
-                isGUI = false;
-            })
+            }
         }
         if (pixiv.common.isObjKey(selection, durationList)) {
             duration = durationList[selection];
@@ -174,10 +167,10 @@ class Top extends AppCommand {
             params: {
                 duration: duration,
                 user: {
-                    id: session.user.id,
-                    identifyNum: session.user.identifyNum,
-                    username: session.user.username,
-                    avatar: session.user.avatar
+                    id: session.author.id,
+                    identifyNum: session.author.identify_num,
+                    username: session.author.username,
+                    avatar: session.author.avatar
                 }
             }
         }).then((res: any) => {
@@ -192,7 +185,7 @@ class Top extends AppCommand {
         }).catch((e: any) => {
             if (e) {
                 bot.logger.error(e);
-                session.sendCardTemp(pixiv.cards.error(e.stack));
+                session.sendTemp(pixiv.cards.error(e.stack));
             }
         });
     };

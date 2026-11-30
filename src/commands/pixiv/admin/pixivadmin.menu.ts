@@ -1,15 +1,14 @@
-import { Card, MenuCommand } from 'kbotify';
+import { Card } from 'init/card';
+import { CardMenu } from 'init/menu';
 import { notice } from './pixivadmin.notice.app';
 import { detection } from './pixivadmin.detection.app';
 import { ban } from './pixivadmin.ban.app';
 import { kill } from './pixivadmin.kill.app';
 import { ping } from './pixivadmin.ping.app';
 
-class PixivAdminMenu extends MenuCommand {
-    code = 'pixivadmin';
-    trigger = 'pixivadmin';
-
-    intro = 'Pixiv';
+class PixivAdminMenu extends CardMenu {
+    name = 'pixivadmin';
+    description = 'Pixiv';
     menu = new Card({
         "type": "card",
         "theme": "warning",
@@ -40,8 +39,7 @@ class PixivAdminMenu extends MenuCommand {
                 }
             }
         ]
-    }).toString();
-    useCardMenu = true; // 使用卡片菜单
+    });
 }
 
 export const pixivAdminMenu = new PixivAdminMenu(notice, detection, ban, kill, ping);

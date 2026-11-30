@@ -1,4 +1,4 @@
-import { Card } from "kbotify"
+import { Card } from 'init/card';
 
 class ErrorCard extends Card {
     addTrace(containTrace: boolean) {
@@ -14,16 +14,24 @@ export default (e: any, containTrace: boolean = false) => {
     return new ErrorCard()
         .setTheme("danger")
         .setSize("lg")
-        .addText("**内部错误 | Internal Error**", undefined, "right", {
-            "type": "button",
-            "theme": "primary",
-            "click": "return-val",
-            "value": JSON.stringify({
-                action: "portal.error.reset"
-            }),
+        .addModule({
+            "type": "section",
             "text": {
-                "type": "plain-text",
-                "content": "重置"
+                "type": "kmarkdown",
+                "content": "**内部错误 | Internal Error**"
+            },
+            "mode": "right",
+            "accessory": {
+                "type": "button",
+                "theme": "primary",
+                "click": "return-val",
+                "value": JSON.stringify({
+                    action: "portal.error.reset"
+                }),
+                "text": {
+                    "type": "plain-text",
+                    "content": "重置"
+                }
             }
         })
         .addDivider()

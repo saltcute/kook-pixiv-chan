@@ -1,6 +1,6 @@
 export default {
     /**
-     * kbotify setup
+     * kasumi.js setup
      */
     khltoken: 'Your Token',
 

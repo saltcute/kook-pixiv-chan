@@ -17,7 +17,7 @@ import SearchForAuthor from './searchForAuthor'
 import GUIMain from './GUI/main'
 import GUICMDLST from './GUI/command/list'
 import GUICMDTOP from './GUI/command/top'
-import { Card } from 'kbotify'
+import { Card } from 'init/card';
 import * as pixiv from "../"
 import { users } from '../'
 import config from 'configs/config'
