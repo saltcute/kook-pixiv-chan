@@ -31,6 +31,10 @@ export namespace linkmap {
             await axios({
                 baseURL: config.remoteLinkmapBaseURL,
                 url: "/linkmap",
+                headers: {
+                    'Authorization': `${auth.remoteLinkmapToken}`,
+                    'uuid': auth.remoteLinkmapUUID
+                },
                 method: "GET"
             }).then((res) => {
                 linkmap.map = res.data;
