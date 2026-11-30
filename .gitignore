@@ -107,7 +107,6 @@ src/configs/auth*
 src/configs/config*
 
 test/
-package-lock.json
 model/
 
 ban.json
