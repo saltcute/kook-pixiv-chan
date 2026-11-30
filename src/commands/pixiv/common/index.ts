@@ -318,6 +318,10 @@ export namespace common {
             baseURL: config.pixivAPIBaseURL,
             url: "/illustration/detail",
             method: "GET",
+            headers: {
+                'Authorization': `${auth.remoteLinkmapToken}`,
+                'uuid': auth.remoteLinkmapUUID
+            },
             params: {
                 keyword: illustID
             }

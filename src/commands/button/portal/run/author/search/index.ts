@@ -86,6 +86,10 @@ export default async function (event: ButtonClickedEvent, action: string[], data
         baseURL: config.pixivAPIBaseURL,
         url: "/creator/illustration",
         method: "GET",
+        headers: {
+            'Authorization': `${auth.remoteLinkmapToken}`,
+            'uuid': auth.remoteLinkmapUUID
+        },
         params: {
             keyword: data.uid,
             user: {

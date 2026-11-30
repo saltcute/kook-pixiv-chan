@@ -116,6 +116,10 @@ class Detail extends BaseCommand {
                 baseURL: config.pixivAPIBaseURL,
                 url: "/illustration/detail",
                 method: "GET",
+                    headers: {
+                        'Authorization': `${auth.remoteLinkmapToken}`,
+                        'uuid': auth.remoteLinkmapUUID
+                    },
                 params: {
                     keyword: session.args[0],
                     user: {

@@ -132,6 +132,10 @@ class Random extends BaseCommand {
             baseURL: config.pixivAPIBaseURL,
             url: "/illustration/recommend",
             method: "GET",
+            headers: {
+                'Authorization': `${auth.remoteLinkmapToken}`,
+                'uuid': auth.remoteLinkmapUUID
+            },
             params: {
                 user: {
                     id: session.author.id,

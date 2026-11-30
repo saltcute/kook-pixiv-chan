@@ -164,6 +164,10 @@ class Top extends BaseCommand {
             baseURL: config.pixivAPIBaseURL,
             url: "/illustration/ranklist",
             method: "GET",
+            headers: {
+                'Authorization': `${auth.remoteLinkmapToken}`,
+                'uuid': auth.remoteLinkmapUUID
+            },
             params: {
                 duration: duration,
                 user: {

@@ -129,6 +129,10 @@ class Author extends BaseCommand {
                     baseURL: config.pixivAPIBaseURL,
                     url: "/creator/search",
                     method: "GET",
+                    headers: {
+                        'Authorization': `${auth.remoteLinkmapToken}`,
+                        'uuid': auth.remoteLinkmapUUID
+                    },
                     params: {
                         keyword: session.args[0],
                         user: {
@@ -223,6 +227,10 @@ class Author extends BaseCommand {
                     baseURL: config.pixivAPIBaseURL,
                     url: "/creator/illustration",
                     method: "GET",
+                    headers: {
+                        'Authorization': `${auth.remoteLinkmapToken}`,
+                        'uuid': auth.remoteLinkmapUUID
+                    },
                     params: {
                         keyword: session.args[0],
                         user: {

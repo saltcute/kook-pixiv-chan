@@ -175,6 +175,10 @@ class Tag extends BaseCommand {
                 baseURL: config.pixivAPIBaseURL,
                 url: "/illustration/tag",
                 method: "GET",
+                headers: {
+                    'Authorization': `${auth.remoteLinkmapToken}`,
+                    'uuid': auth.remoteLinkmapUUID
+                },
                 params: {
                     keyword: tags.join(" "),
                     duration: duration,
