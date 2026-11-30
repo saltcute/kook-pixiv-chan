@@ -223,7 +223,7 @@ export namespace users {
             method: "POST",
             data: user,
             headers: {
-                'Authorization': `Bearer ${auth.remoteLinkmapToken}`,
+                'Authorization': `${auth.remoteLinkmapToken}`,
                 'uuid': auth.remoteLinkmapUUID
             }
         }).then((res) => {
