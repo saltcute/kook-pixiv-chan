@@ -15,6 +15,8 @@ if (auth.useWebHook) {
 } else {
     kasumiConfig = {
         type: 'websocket',
+        vendor: "builtin",
+        disableSnOrderCheck: true,
         token: auth.khltoken,
     }
 }
