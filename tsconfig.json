@@ -10,13 +10,14 @@
         "declaration": true,
         "emitDecoratorMetadata": true,
         "experimentalDecorators": true,
-        "target": "es2020",
+        "target": "es2025",
         "module": "commonjs",
         "moduleResolution": "node",
+        // `moduleResolution: node` and `baseUrl` (used for `init/...` style imports via tsconfig-paths)
+        // are deprecated in TypeScript 6 and removed in 7; ts-node cannot run on TypeScript 7 anyway
+        "ignoreDeprecations": "6.0",
         "lib": [
-            "ES2020",
-            "ES2021",
-            "ES2021.String"
+            "ES2025"
         ],
         "baseUrl": "./src",
         "rootDirs": [

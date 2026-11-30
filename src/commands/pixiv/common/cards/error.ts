@@ -1,6 +1,6 @@
 import { Card } from 'init/card';
 
-class ErrorCard extends Card {
+export class ErrorCard extends Card {
     addTrace(containTrace: boolean) {
         if (containTrace) {
             this.addText(`\`\`\`\n${Error().stack}\n\`\`\``);

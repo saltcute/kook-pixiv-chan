@@ -143,7 +143,7 @@ export namespace users {
         if (user.pixiv.quantum_pack_capacity > 0) left = user.pixiv.quantum_pack_capacity;
         else if (limit == "unlimited") left = "unlimited";
         else left = limit - user.pixiv.statistics_today.new_illustration_requested;
-        return left < 0 ? 0 : left;
+        return left !== "unlimited" && left < 0 ? 0 : left;
     }
     export function tiersCommandLimit(user: user, trigger: commands) {
         return commandLimit[user.pixiv.tier][trigger];
@@ -160,7 +160,7 @@ export namespace users {
             else left = limit - user.pixiv.statistics_today.command_requests_counter["detail"] - user.pixiv.statistics_today.command_requests_counter["illust"];
         } else if (limit == "unlimited") left = "unlimited";
         else left = limit - user.pixiv.statistics_today.command_requests_counter[trigger];
-        return left < 0 ? 0 : left;
+        return left !== "unlimited" && left < 0 ? 0 : left;
     }
     export function tiersCommandLimitLeftRaw(user: user, trigger: commands): number | "unlimited" {
         const limit = tiersCommandLimit(user, trigger);
@@ -173,7 +173,7 @@ export namespace users {
             else left = limit - user.pixiv.statistics_today.command_requests_counter["detail"] - user.pixiv.statistics_today.command_requests_counter["illust"];
         } else if (limit == "unlimited") left = "unlimited";
         else left = limit - user.pixiv.statistics_today.command_requests_counter[trigger];
-        return left < 0 ? 0 : left;
+        return left !== "unlimited" && left < 0 ? 0 : left;
     }
     export async function reachesCommandLimit(session: BaseSession, trigger: string): Promise<boolean> {
         var reached = false;
@@ -184,8 +184,9 @@ export namespace users {
                 username: session.author.username,
                 avatar: session.author.avatar,
             }).then((res) => {
-                if (tiersCommandLimitLeft(res, trigger) == "unlimited") reached = false;
-                else if (tiersCommandLimitLeft(res, trigger) <= 0) reached = true;
+                const left = tiersCommandLimitLeft(res, trigger);
+                if (left == "unlimited") reached = false;
+                else if (left <= 0) reached = true;
                 else reached = false;
                 if (reached) {
                     session.reply([cards.reachesLimit(res, "command", trigger)]);
@@ -204,8 +205,9 @@ export namespace users {
             username: session.author.username,
             avatar: session.author.avatar,
         }).then((res) => {
-            if (tiersIllustLimitLeft(res) == "unlimited") reached = false;
-            else if (tiersIllustLimitLeft(res) > 0) reached = false;
+            const left = tiersIllustLimitLeft(res);
+            if (left == "unlimited") reached = false;
+            else if (left > 0) reached = false;
             else reached = true;
             if (reached) {
                 session.reply([cards.reachesLimit(res, "illust")]);

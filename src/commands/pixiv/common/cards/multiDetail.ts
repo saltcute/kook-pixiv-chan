@@ -10,7 +10,7 @@ type apexEvent = {
     isSuccess?: boolean,
 }
 
-class MultiDetailCard extends Card {
+export class MultiDetailCard extends Card {
     addApex(pid: string, apex?: apexEvent, data?: any) {
         // console.log(data);
         if (config.connectApex) {

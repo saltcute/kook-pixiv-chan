@@ -15,7 +15,7 @@ function afdianToCommonNameCoverter(string: string) {
     return map.get(string) || string;
 }
 
-class CreditCard extends Card {
+export class CreditCard extends Card {
     addCredits(page: number, supporters: type.afdian.sponserData) {
         let plans: {
             [key: string]: string[]
