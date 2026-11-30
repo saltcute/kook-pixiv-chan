@@ -1,17 +1,13 @@
 # kook-pixiv-chan
 
-Based on [`kasumi.js`](https://github.com/HexaNona/kasumi), `kook-pixiv-chan` is a somewhat powerful KOOK bot for [Pixiv](https://www.pixiv.net).
+Based on [`kasumi.js`](https://github.com/IonicCompound/kasumi), `kook-pixiv-chan` is a somewhat powerful KOOK bot for [Pixiv](https://www.pixiv.net).
 
 ## Deploying
-
-> kook-pixiv-chan has too much things that make us recommend against deploying on your own. Think twice before you do this, and no gurantees are provided.
->
-> We are working on changing this situation, but you should not expect any ETA
 
 To deploy on your own, first clone this repo and install dependencies with
 
 ```
-git clone https://github.com/Hexona69/kook-pixiv-chan
+git clone https://github.com/saltcute/kook-pixiv-chan
 npm install
 ```
 
