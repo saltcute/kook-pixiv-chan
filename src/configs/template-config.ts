@@ -33,7 +33,7 @@ export default {
      * 
      * Check out https://github.com/Hexona69/pixiv-web-api
      */
-    pixivAPIBaseURL: "https://pixiv.lolicon.ac.cn",
+    pixivAPIBaseURL: "",
 
     /**
      * URL of remote linkmap
@@ -47,7 +47,7 @@ export default {
      * Check out https://github.com/Hexona69/pixiv-web-api
      */
     useRemoteLinkmap: true,
-    remoteLinkmapBaseURL: "https://pixiv.lolicon.ac.cn",
+    remoteLinkmapBaseURL: "",
 
     /**
      * Whether this instance of Pixiv Chan is contributing to the remote linkmap or not
@@ -77,7 +77,7 @@ export default {
      * 
      * It is best to choose service in the same region if applicable
      */
-    pixivImageProxyBaseURL: "https://i.pixiv.lolicon.ac.cn",
+    pixivImageProxyBaseURL: "",
 
     /**
      * Administrators list, an array of user ID
