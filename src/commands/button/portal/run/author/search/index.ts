@@ -6,6 +6,7 @@ import { BaseSession, ButtonClickedEvent } from 'kasumi.js';
 import { types } from 'pixnode';
 import axios from 'axios';
 import config from 'configs/config';
+import auth from 'configs/auth';
 export default async function (event: ButtonClickedEvent, action: string[], data: {
     username: string,
     avatar: string,

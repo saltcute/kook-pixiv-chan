@@ -5,6 +5,7 @@ import axios from 'axios';
 import config from 'configs/config';
 import { bot } from 'init/client';
 import { types } from 'pixnode';
+import auth from 'configs/auth';
 
 class Detail extends BaseCommand {
     name = 'detail'; // 用于触发的文字

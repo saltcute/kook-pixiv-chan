@@ -8,6 +8,7 @@ import { bot } from 'init/client';
 import { types } from 'pixnode';
 import FormData from 'form-data';
 import sharp from 'sharp';
+import auth from 'configs/auth';
 
 class Author extends BaseCommand {
     name = 'author'; // 用于触发的文字

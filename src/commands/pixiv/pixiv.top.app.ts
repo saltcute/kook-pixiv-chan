@@ -5,6 +5,7 @@ import axios from 'axios';
 import config from 'configs/config';
 import { bot } from 'init/client';
 import { types } from 'pixnode';
+import auth from 'configs/auth';
 
 class Top extends BaseCommand {
     name = 'top'; // 用于触发的文字
